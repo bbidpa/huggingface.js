@@ -430,16 +430,16 @@ curl -X POST "http://localhost:8000/v1/chat/completions" \\
 			pipeline_tag: "text-ranking",
 			inference: "",
 		};
-		const rerankerTag: ModelData = {
+		const rerankerByName: ModelData = {
 			id: "Xenova/bge-reranker-base",
-			tags: ["onnx", "reranker"],
+			tags: ["transformers.js", "onnx", "xlm-roberta"],
 			pipeline_tag: "text-classification",
 			inference: "",
 		};
 
 		expect(displayOnModelPage(embedding)).toBe(true);
 		expect(displayOnModelPage(ranking)).toBe(true);
-		expect(displayOnModelPage(rerankerTag)).toBe(true);
+		expect(displayOnModelPage(rerankerByName)).toBe(true);
 	});
 
 	it("wisedome not shown for unrelated model", async () => {

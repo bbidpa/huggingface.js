@@ -826,7 +826,10 @@ export const LOCAL_APPS = {
 		displayOnModelPage: (model) =>
 			isLlamaCppGgufModel(model) ||
 			(model.tags.includes("onnx") &&
-				(isEmbeddingModel(model) || model.pipeline_tag === "text-ranking" || model.tags.includes("reranker"))),
+				(isEmbeddingModel(model) ||
+					model.pipeline_tag === "text-ranking" ||
+					model.tags.includes("reranker") ||
+					model.id.toLowerCase().includes("rerank"))),
 		deeplink: (model, filepath) => {
 			const url = new URL("wisedome://deployments/model-install-from-huggingface");
 			url.searchParams.set("repo", model.id);
