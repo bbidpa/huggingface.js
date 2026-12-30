@@ -398,6 +398,69 @@ curl -X POST "http://localhost:8000/v1/chat/completions" \\
 		expect(displayOnModelPage(model)).toBe(false);
 	});
 
+	it("wisedome gguf model", async () => {
+		const { displayOnModelPage, deeplink } = LOCAL_APPS.wisedome;
+		const model: ModelData = {
+			id: "bartowski/Llama-3.2-3B-Instruct-GGUF",
+			tags: ["conversational"],
+			gguf: { total: 1, context_length: 4096 },
+			inference: "",
+		};
+
+		expect(displayOnModelPage(model)).toBe(true);
+		expect(deeplink(model, undefined).href).toBe(
+			"wisedome://deployments/model-install-from-huggingface?repo=bartowski%2FLlama-3.2-3B-Instruct-GGUF",
+		);
+		expect(deeplink(model, "Llama-3.2-3B-Instruct-Q4_K_M.gguf").href).toBe(
+			"wisedome://deployments/model-install-from-huggingface?repo=bartowski%2FLlama-3.2-3B-Instruct-GGUF&file=Llama-3.2-3B-Instruct-Q4_K_M.gguf",
+		);
+	});
+
+	it("wisedome onnx embedding and reranker models", async () => {
+		const { displayOnModelPage } = LOCAL_APPS.wisedome;
+		const embedding: ModelData = {
+			id: "Xenova/all-MiniLM-L6-v2",
+			tags: ["onnx", "transformers.js"],
+			pipeline_tag: "feature-extraction",
+			inference: "",
+		};
+		const ranking: ModelData = {
+			id: "onnx-community/some-reranker-ONNX",
+			tags: ["onnx"],
+			pipeline_tag: "text-ranking",
+			inference: "",
+		};
+		const rerankerTag: ModelData = {
+			id: "Xenova/bge-reranker-base",
+			tags: ["onnx", "reranker"],
+			pipeline_tag: "text-classification",
+			inference: "",
+		};
+
+		expect(displayOnModelPage(embedding)).toBe(true);
+		expect(displayOnModelPage(ranking)).toBe(true);
+		expect(displayOnModelPage(rerankerTag)).toBe(true);
+	});
+
+	it("wisedome not shown for unrelated model", async () => {
+		const { displayOnModelPage } = LOCAL_APPS.wisedome;
+		const safetensors: ModelData = {
+			id: "meta-llama/Llama-3.2-3B-Instruct",
+			tags: ["conversational"],
+			pipeline_tag: "text-generation",
+			inference: "",
+		};
+		const onnxClassifier: ModelData = {
+			id: "Xenova/distilbert-base-uncased-finetuned-sst-2-english",
+			tags: ["onnx"],
+			pipeline_tag: "text-classification",
+			inference: "",
+		};
+
+		expect(displayOnModelPage(safetensors)).toBe(false);
+		expect(displayOnModelPage(onnxClassifier)).toBe(false);
+	});
+
 	it("links as a function", async () => {
 		const model: ModelData = {
 			id: "bartowski/Llama-3.2-3B-Instruct-GGUF",

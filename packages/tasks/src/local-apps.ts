@@ -819,6 +819,23 @@ export const LOCAL_APPS = {
 		displayOnModelPage: isToolCallingLocalAgentModel,
 		snippet: snippetOpenClaw,
 	},
+	wisedome: {
+		prettyLabel: "Wisedome",
+		docsUrl: "https://wisedome.ai",
+		mainTask: "text-generation",
+		displayOnModelPage: (model) =>
+			isLlamaCppGgufModel(model) ||
+			(model.tags.includes("onnx") &&
+				(isEmbeddingModel(model) || model.pipeline_tag === "text-ranking" || model.tags.includes("reranker"))),
+		deeplink: (model, filepath) => {
+			const url = new URL("wisedome://deployments/model-install-from-huggingface");
+			url.searchParams.set("repo", model.id);
+			if (filepath) {
+				url.searchParams.set("file", filepath);
+			}
+			return url;
+		},
+	},
 } satisfies Record<string, LocalApp>;
 
 export type LocalAppKey = keyof typeof LOCAL_APPS;
